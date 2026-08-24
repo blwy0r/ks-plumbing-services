@@ -1,0 +1,174 @@
+/*
+  Scan only the application source for class names. With automatic detection on,
+  Tailwind walks the whole project, and stray text elsewhere (a Windows path in
+  a helper script, for instance) can be mistaken for a class candidate and break
+  the generated stylesheet.
+*/
+@import "tailwindcss" source(none);
+@source "../../src";
+
+/* ==========================================================================
+   Design tokens
+   Navy for authority, blue for action, warm white for calm. Blue is used
+   sparingly — on CTAs, rules and small accents — so it keeps its weight.
+   ========================================================================== */
+@theme {
+  --color-navy-950: #071521;
+  --color-navy-900: #0b1e2e;
+  --color-navy-800: #12304a;
+  --color-navy-700: #1b4364;
+  --color-navy-600: #26567c;
+
+  --color-brand-700: #06618f;
+  --color-brand-600: #0878b9;
+  --color-brand-500: #14a7e8;
+  --color-brand-100: #cfeafa;
+  --color-brand-50: #eaf6fd;
+
+  --color-ink: #111827;
+  --color-mute: #55636f;
+  --color-line: #e2e8ed;
+  --color-warm: #f7f9fa;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: var(--font-archivo), var(--font-inter), ui-sans-serif,
+    system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(7 21 33 / 0.04), 0 8px 24px -12px rgb(7 21 33 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(7 21 33 / 0.05), 0 20px 40px -20px rgb(7 21 33 / 0.28);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* Sticky header offset for in-page anchors. */
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: #fff;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.022em;
+    color: var(--color-navy-950);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* A single, consistent, high-contrast focus ring everywhere. */
+  :focus-visible {
+    outline: 3px solid var(--color-brand-500);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* Never rely on the browser default for reduced motion. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* ---- Layout -------------------------------------------------------- */
+  .container-page {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
+
+  .section {
+    padding-block: 4.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .section {
+      padding-block: 6.5rem;
+    }
+  }
+
+  /* ---- Eyebrow ------------------------------------------------------- */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-brand-600);
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 1.75rem;
+    height: 2px;
+    background-color: currentColor;
+  }
+
+  .eyebrow-light {
+    color: var(--color-brand-500);
+  }
+
+  /* ---- Reveal-on-scroll ---------------------------------------------
+     Only hidden once the `js` class confirms scripting is running, so the
+     content is never trapped behind an animation that cannot fire. */
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .js .reveal[data-visible="true"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js .reveal {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* Keep the sticky mobile action bar from covering page content. */
+@media (max-width: 767px) {
+  body {
+    padding-bottom: 4.5rem;
+  }
+}

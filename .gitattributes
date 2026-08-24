@@ -1,0 +1,8 @@
+# Normalise line endings so the repo is consistent across machines.
+* text=auto eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.svg text eol=lf
