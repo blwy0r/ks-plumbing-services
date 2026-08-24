@@ -19,9 +19,21 @@ type Status = "idle" | "sending" | "sent" | "error";
  * handled by the honeypot below, plus Web3Forms' own filtering.
  */
 const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
-const ACCESS_KEY =
-  process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY ??
-  "f5081fe4-e3ca-4646-a120-f1d764d08640";
+
+const FALLBACK_ACCESS_KEY = "f5081fe4-e3ca-4646-a120-f1d764d08640";
+
+/*
+ * Note the explicit emptiness check rather than `??`.
+ *
+ * A variable that is *defined but empty* — trivially created by adding the name
+ * in a host's dashboard and leaving the value blank — is neither null nor
+ * undefined, so `??` lets the empty string win. The build then inlines
+ * `access_key: ""`, the minifier drops the unreachable fallback, and every
+ * submission is rejected with no clue why. That is exactly what happened on the
+ * first deployment of this site, so it is worth the extra line.
+ */
+const envAccessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY?.trim();
+const ACCESS_KEY = envAccessKey ? envAccessKey : FALLBACK_ACCESS_KEY;
 
 const SENT_MESSAGE =
   "Thanks — your enquiry has been sent. You will be contacted about the work you described.";
@@ -81,6 +93,17 @@ export function ContactForm() {
       .join(" ");
     const email = clean(data.get("email"), 160);
     const location = clean(data.get("location"), 160);
+
+    if (!ACCESS_KEY) {
+      console.error(
+        "[enquiry] No Web3Forms access key is configured, so nothing was sent.",
+      );
+      setStatus("error");
+      setMessage(
+        `Sorry, the enquiry could not be sent. Please call ${site.phoneDisplay} instead.`,
+      );
+      return;
+    }
 
     setStatus("sending");
     setMessage("");

@@ -80,6 +80,15 @@ It works with no configuration: the access key is the default in
 `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` only to override it — after rotating the key,
 or to point a staging deployment at a different inbox.
 
+> **Do not add that variable to a host dashboard and leave it blank.** A
+> defined-but-empty variable overrides the built-in key, and every submission
+> goes out with an empty `access_key`. This broke the first live deployment. If
+> you are not overriding the key, delete the variable rather than blanking it.
+>
+> `npm run build` now runs [`scripts/check-build.mjs`](scripts/check-build.mjs),
+> which inspects the compiled bundle and fails the build if the form would ship
+> without a usable key.
+
 ### Why the request comes from the browser
 
 The submission is made client-side, and **the access key is therefore visible in

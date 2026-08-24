@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "images": "node scripts/optimise-images.mjs"
+    "images": "node scripts/optimise-images.mjs",
+    "postbuild": "node scripts/check-build.mjs"
   },
   "dependencies": {
     "next": "15.5.23",
